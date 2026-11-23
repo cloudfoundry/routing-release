@@ -16,7 +16,6 @@ import (
 
 	"code.cloudfoundry.org/gorouter/config"
 	"code.cloudfoundry.org/gorouter/errorwriter"
-	log "code.cloudfoundry.org/gorouter/logger"
 	"code.cloudfoundry.org/gorouter/routeservice"
 )
 
@@ -82,7 +81,7 @@ func (c *clientCert) ServeHTTP(rw http.ResponseWriter, r *http.Request, next htt
 
 	delete, err := c.forceDeleteHeader(r)
 	if err != nil {
-		c.logger.Error("signature-validation-failed", log.ErrAttr(err))
+		logRouteServiceSignatureFailure(r, logger, err, true)
 		if errors.Is(err, routeservice.ErrExpired) {
 			c.errorWriter.WriteError(
 				rw,

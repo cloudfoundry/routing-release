@@ -162,10 +162,21 @@ var _ = Describe("outbound route service signature classification", func() {
 		Expect(response.Header.Get("X-Received-XFP")).To(Equal("https"))
 	})
 
-	It("sends a return leg signed for route service A through the rebound route service B", func() {
+	DescribeTable("rejects a return leg signed for route service A after rebinding to B", func(mode string, hairpin, strict bool) {
 		testState.StopAndCleanup()
 		testState.cfg.SanitizeForwardedProto = true
-		testState.cfg.ForwardedClientCert = config.SANITIZE_SET
+		testState.cfg.RouteServiceRecommendHttps = true
+		testState.cfg.ForwardedClientCert = mode
+		testState.cfg.ClientCertificateValidationString = "request"
+		clientTLS := testState.client.Transport.(*http.Transport).TLSClientConfig.Clone()
+		clientTLS.Certificates = testState.trustedClientTLSConfig.Certificates
+		testState.client.Transport.(*http.Transport).TLSClientConfig = clientTLS
+		callbackTLS := testState.routeServiceClient.Transport.(*http.Transport).TLSClientConfig.Clone()
+		callbackTLS.Certificates = testState.trustedRouteServiceClientTLSConfig.Certificates
+		testState.routeServiceClient.Transport.(*http.Transport).TLSClientConfig = callbackTLS
+		testState.cfg.RouteServicesHairpinning = hairpin
+		testState.cfg.RouteServiceConfig.StrictSignatureValidation = strict
+		testState.cfg.RouteServiceConfig.AllowUnboundSignatures = false
 		testState.StartGorouterOrFail()
 		appHeaders := make(chan http.Header, 1)
 		app.Close()
@@ -200,6 +211,7 @@ var _ = Describe("outbound route service signature classification", func() {
 		defer routeServiceA.Close()
 		routeServiceBHeaders := make(chan http.Header, 1)
 		routeServiceB := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer GinkgoRecover()
 			routeServiceBHeaders <- r.Header.Clone()
 			forwardedURL := r.Header.Get(routeservice.HeaderKeyForwardedURL)
 			request := testState.newGetRequest(forwardedURL)
@@ -253,25 +265,63 @@ var _ = Describe("outbound route service signature classification", func() {
 		}).Should(ConsistOf(routeBRegistration.RouteServiceURL))
 
 		forwardedURL := "https://" + appHostname + "/"
-		returnRequest := testState.newGetRequest(forwardedURL)
-		returnRequest.Header = signedHeaders.Clone()
-		returnRequest.Header.Set("X-Forwarded-Client-Cert", "caller-xfcc")
-		returnRequest.Header.Set("X-Forwarded-Proto", "caller-xfp")
-		response, err = testState.routeServiceClient.Do(returnRequest)
+		// A legitimate in-flight callback and a replay with forged identity are
+		// indistinguishable by binding: both must fail after rebinding to B.
+		for _, xfcc := range []string{signedHeaders.Get("X-Forwarded-Client-Cert"), "forged-xfcc"} {
+			returnRequest := testState.newGetRequest(forwardedURL)
+			returnRequest.Header = signedHeaders.Clone()
+			returnRequest.Header.Set("X-Forwarded-Client-Cert", xfcc)
+			returnRequest.Header.Set("X-Forwarded-Proto", "caller-xfp")
+			response, err = testState.routeServiceClient.Do(returnRequest)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(response.Body.Close()).To(Succeed())
+			Expect(response.StatusCode).To(Equal(http.StatusBadGateway))
+			Expect(response.Header.Get("X-Cf-RouterError")).To(BeEmpty())
+			Expect(routeServiceBHeaders).NotTo(Receive())
+			Expect(appHeaders).NotTo(Receive())
+		}
+
+		// A fresh request still goes through B, and B's matching callback
+		// reaches the app with the mode's expected identity handling.
+		expectedServiceXFCC := "ingress-xfcc"
+		if mode == config.SANITIZE_SET {
+			expectedServiceXFCC = sanitize(testState.trustedClientTLSConfig.Certificates[0])
+		}
+		expectedAppXFCC := expectedServiceXFCC
+		if mode == config.FORWARD {
+			expectedAppXFCC = "" // Validated callbacks strip XFCC in forward mode.
+		}
+		request = testState.newGetRequest(forwardedURL)
+		request.Header.Set("X-Forwarded-Client-Cert", "ingress-xfcc")
+		response, err = testState.client.Do(request)
 		Expect(err).NotTo(HaveOccurred())
-		defer response.Body.Close()
+		DeferCleanup(response.Body.Close)
 		Expect(response.StatusCode).To(Equal(http.StatusOK))
-		Expect(response.Header.Get("X-Received-XFCC")).NotTo(Equal("caller-xfcc"))
+		Expect(response.Header.Get("X-Received-XFCC")).To(Equal(expectedAppXFCC))
 		Expect(response.Header.Get("X-Received-XFP")).To(Equal("https"))
 		var routeServiceBRequestHeaders http.Header
 		Eventually(routeServiceBHeaders).Should(Receive(&routeServiceBRequestHeaders))
+		Expect(routeServiceBRequestHeaders.Get("X-Forwarded-Client-Cert")).To(Equal(expectedServiceXFCC))
 		Expect(routeServiceBRequestHeaders.Get(routeservice.HeaderKeySignature)).NotTo(Equal(signedHeaders.Get(routeservice.HeaderKeySignature)))
 		Expect(routeServiceBRequestHeaders.Get("X-Forwarded-Proto")).To(Equal("https"))
 		var headers http.Header
 		Eventually(appHeaders).Should(Receive(&headers))
-		Expect(headers.Get("X-Forwarded-Client-Cert")).NotTo(Equal("caller-xfcc"))
+		Expect(headers.Get("X-Forwarded-Client-Cert")).To(Equal(expectedAppXFCC))
 		Expect(headers.Get("X-Forwarded-Proto")).NotTo(Equal("caller-xfp"))
-	})
+	},
+		Entry("always_forward, external, strict false", config.ALWAYS_FORWARD, false, false),
+		Entry("always_forward, external, strict true", config.ALWAYS_FORWARD, false, true),
+		Entry("always_forward, hairpin, strict false", config.ALWAYS_FORWARD, true, false),
+		Entry("always_forward, hairpin, strict true", config.ALWAYS_FORWARD, true, true),
+		Entry("forward, external, strict false", config.FORWARD, false, false),
+		Entry("forward, external, strict true", config.FORWARD, false, true),
+		Entry("forward, hairpin, strict false", config.FORWARD, true, false),
+		Entry("forward, hairpin, strict true", config.FORWARD, true, true),
+		Entry("sanitize_set, external, strict false", config.SANITIZE_SET, false, false),
+		Entry("sanitize_set, external, strict true", config.SANITIZE_SET, false, true),
+		Entry("sanitize_set, hairpin, strict false", config.SANITIZE_SET, true, false),
+		Entry("sanitize_set, hairpin, strict true", config.SANITIZE_SET, true, true),
+	)
 
 	It("preserves headers through an on-platform route service with hairpinning disabled and enabled", func() {
 		assertHairpinHeaders(false)
@@ -428,7 +478,7 @@ var _ = Describe("outbound route service signature classification", func() {
 		response.Body.Close()
 	})
 
-	It("upgrades WebSocket requests through an on-platform route service", func() {
+	It("upgrades WebSocket requests through an on-platform route service and rejects mismatched return signatures", func() {
 		testState.StopAndCleanup()
 		testState.cfg.RouteServiceConfig.EnableWebsockets = true
 		testState.cfg.ForwardedClientCert = config.SANITIZE_SET
@@ -440,7 +490,6 @@ var _ = Describe("outbound route service signature classification", func() {
 		routeServiceHeaders := make(chan http.Header, 3)
 		appHeaders := make(chan http.Header, 1)
 		mismatchNext := make(chan struct{}, 1)
-		finishAtApp := make(chan struct{}, 1)
 		websocketApp := httptest.NewServer(websocket.Server{
 			Handler: func(conn *websocket.Conn) {
 				appHeaders <- conn.Request().Header.Clone()
@@ -459,19 +508,11 @@ var _ = Describe("outbound route service signature classification", func() {
 				Expect(err).NotTo(HaveOccurred())
 				select {
 				case <-mismatchNext:
-					finishAtApp <- struct{}{}
 					for key, values := range signedHeaders(forwardedURL.String(), "https://"+appHostname+"/different") {
 						request.Out.Header[key] = values
 					}
 					request.Out.Header.Set("X-Forwarded-Client-Cert", "caller-xfcc")
 					request.Out.Header.Set("X-Forwarded-Proto", "caller-xfp")
-				case <-finishAtApp:
-					request.Out.URL, err = url.Parse(websocketApp.URL)
-					Expect(err).NotTo(HaveOccurred())
-					request.Out.Host = forwardedURL.Host
-					request.Out.Header.Set("X-Forwarded-Client-Cert", request.In.Header.Get("X-Forwarded-Client-Cert"))
-					request.Out.Header.Set("X-Forwarded-Proto", "route-service-xfp")
-					return
 				default:
 				}
 				request.Out.Header.Set("X-Forwarded-Proto", "route-service-xfp")
@@ -514,18 +555,20 @@ var _ = Describe("outbound route service signature classification", func() {
 		Expect(appRequestHeaders.Get("X-Forwarded-Proto")).To(Equal("route-service-xfp"))
 
 		mismatchNext <- struct{}{}
-		secondRawConnection, err := tls.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", testState.cfg.SSLPort), tlsConfig)
+		request := testState.newGetRequest("https://" + appHostname)
+		request.Header.Set("Connection", "Upgrade")
+		request.Header.Set("Upgrade", "websocket")
+		request.Header.Set("Sec-WebSocket-Version", "13")
+		request.Header.Set("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
+		request.Header.Set("Origin", origin.String())
+		response, err := testState.client.Do(request)
 		Expect(err).NotTo(HaveOccurred())
-		secondWebsocketConnection, err := websocket.NewClient(websocketConfig, secondRawConnection)
-		Expect(err).NotTo(HaveOccurred())
-		defer secondWebsocketConnection.Close()
+		DeferCleanup(response.Body.Close)
+		Expect(response.StatusCode).To(Equal(http.StatusBadGateway))
+		Expect(response.Header.Get("X-Cf-RouterError")).To(BeEmpty())
 		Eventually(routeServiceHeaders).Should(Receive(&headers))
-		Eventually(routeServiceHeaders).Should(Receive(&headers))
-		Expect(headers.Get("X-Forwarded-Client-Cert")).To(Equal(sanitize(testState.trustedRouteServiceClientTLSConfig.Certificates[0])))
-		Expect(headers.Get("X-Forwarded-Proto")).To(Equal("https"))
-		Eventually(appHeaders).Should(Receive(&appRequestHeaders))
-		Expect(appRequestHeaders.Get("X-Forwarded-Client-Cert")).NotTo(Equal("caller-xfcc"))
-		Expect(appRequestHeaders.Get("X-Forwarded-Proto")).To(Equal("route-service-xfp"))
+		Expect(routeServiceHeaders).NotTo(Receive())
+		Expect(appHeaders).NotTo(Receive())
 	})
 
 	It("preserves legacy signatures when allowed, sanitizes when disallowed, and rejects in strict mode", func() {

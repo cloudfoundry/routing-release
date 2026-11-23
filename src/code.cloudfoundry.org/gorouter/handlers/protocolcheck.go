@@ -55,7 +55,17 @@ func (p *protocolCheck) ServeHTTP(rw http.ResponseWriter, r *http.Request, next 
 	}
 	if !isRequestTargetSupported(r) {
 		AddRouterErrorHeader(rw, "invalid_request_target")
-		logger.Info("invalid-request-target")
+		// Keep diagnostic context without copying credentials or queries into
+		// operational logs, which do not use access-log query redaction.
+		target := r.URL.Host + r.URL.EscapedPath()
+		const maxLength = 256
+		if len(target) > maxLength {
+			target = target[:maxLength-3] + "..."
+		}
+		logger.Info("invalid-request-target",
+			slog.String("request-target", target),
+			slog.String("method", r.Method),
+		)
 		p.errorWriter.WriteError(rw, http.StatusBadRequest, "Invalid request target", logger)
 		return
 	}
