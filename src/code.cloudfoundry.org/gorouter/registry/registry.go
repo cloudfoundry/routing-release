@@ -308,6 +308,10 @@ func (r *RouteRegistry) LookupWithAppInstance(uri route.Uri, appID string, appIn
 		}
 	})
 
+	if surgicalPool != nil {
+		surgicalPool.CopySecuritySettingsFrom(p)
+	}
+
 	return surgicalPool
 }
 
@@ -336,6 +340,10 @@ func (r *RouteRegistry) LookupWithProcessInstance(uri route.Uri, processID strin
 			surgicalPool.Put(e)
 		}
 	})
+
+	if surgicalPool != nil {
+		surgicalPool.CopySecuritySettingsFrom(p)
+	}
 
 	return surgicalPool
 }
