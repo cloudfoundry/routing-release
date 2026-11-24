@@ -731,6 +731,23 @@ func (p *EndpointPool) EndpointFailed(endpoint *Endpoint, err error) {
 
 }
 
+// CopySecuritySettingsFrom replaces settings imported by Put from potentially
+// stale endpoints with a coherent snapshot of the matched route's settings,
+// including intentionally empty values. Call it after adding all endpoints.
+func (p *EndpointPool) CopySecuritySettingsFrom(parent *EndpointPool) {
+	parent.Lock()
+	serviceURL := parent.RouteSvcUrl
+	scope := parent.routePolicyScope
+	policies := slices.Clone(parent.routePolicies)
+	parent.Unlock()
+
+	p.Lock()
+	defer p.Unlock()
+	p.RouteSvcUrl = serviceURL
+	p.routePolicyScope = scope
+	p.routePolicies = policies
+}
+
 func (p *EndpointPool) Each(f func(endpoint *Endpoint)) {
 	p.Lock()
 	for _, e := range p.endpoints {
