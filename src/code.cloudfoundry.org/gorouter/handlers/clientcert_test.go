@@ -1,8 +1,10 @@
 package handlers_test
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -55,16 +57,32 @@ var _ = Describe("Clientcert", func() {
 		n.Use(clientCertHandler)
 		n.UseHandlerFunc(nextHandler)
 
-		req := test_util.NewRequest("GET", "xyz.com", "", nil)
+		req := httptest.NewRequest(http.MethodGet, "http://xyz.com/a%2Fb?token=private-query", nil)
+		req.Header.Set("X-Forwarded-Client-Cert", "private-client-identity")
+		req.Header.Set("Authorization", "private-authorization")
+		req.Header.Set(routeservice.HeaderKeySignature, "private-signature")
+		req = req.WithContext(context.WithValue(req.Context(), handlers.RequestInfoCtxKey, &handlers.RequestInfo{
+			TraceInfo: handlers.TraceInfo{TraceID: "test-trace-id", SpanID: "test-span-id"},
+		}))
 		rw := httptest.NewRecorder()
 		clientCertHandler.ServeHTTP(rw, req, nextHandler)
+		var entry struct{ Data map[string]interface{} }
+		Expect(json.Unmarshal([]byte(logger.TestSink.Lines()[0]), &entry)).To(Succeed())
+		Expect(entry.Data).To(HaveKeyWithValue("host", "xyz.com"))
+		Expect(entry.Data).To(HaveKeyWithValue("path", "/a%2Fb"))
+		Expect(entry.Data).To(HaveKeyWithValue("trace-id", "test-trace-id"))
+		Expect(entry.Data).To(HaveKeyWithValue("span-id", "test-span-id"))
+		logs := strings.Join(logger.TestSink.Lines(), "")
+		for _, secret := range []string{"private-query", "private-client-identity", "private-authorization", "private-signature"} {
+			Expect(logs).NotTo(ContainSubstring(secret))
+		}
 		Expect(logger.TestSink.Lines()[0]).To(MatchRegexp(
 			`{"log_level":[0-9]*,"timestamp":[0-9]+[.][0-9]+,"message":"signature-validation-failed".+}`,
 		))
 
 		switch errorCase {
 		case "forceDeleteError":
-			Expect(logger.TestSink.Lines()[0]).To(ContainSubstring(`"error":"forceDelete error"`))
+			Expect(entry.Data).To(HaveKeyWithValue("error", "forceDelete error"))
 			Expect(rw.Code).To(Equal(http.StatusBadGateway))
 		case "routeServiceTimeout":
 			Expect(rw.Code).To(Equal(http.StatusGatewayTimeout))

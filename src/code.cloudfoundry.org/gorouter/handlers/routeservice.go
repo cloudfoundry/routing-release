@@ -43,6 +43,8 @@ var errRouteServiceSignatureBindingNotTrusted = errors.New("route service signat
 // own route service. Logged as destination_mismatch.
 var errRouteServiceSignatureDestinationMismatch = errors.New("route service signature destination does not match request destination")
 
+var errEmptyRouteServiceSignature = errors.New("route service signature header must not be empty")
+
 // NewRouteService creates a handler responsible for handling route services
 func NewRouteService(
 	config *routeservice.RouteServiceConfig,
@@ -517,6 +519,17 @@ func (r *RouteService) ArrivedViaRouteService(req *http.Request, logger *slog.Lo
 
 	forwardedURLRaw := forwardedURL(recommendedScheme, req)
 	routeServiceURL := reqInfo.RoutePool.RouteServiceUrl()
+	if routeServiceURL != "" {
+		// Ingress may preserve XFCC based on signature header presence. Do not
+		// treat an explicitly empty value as unsigned and re-sign it, even
+		// with strict validation disabled. Unbound routes retain their existing
+		// strict-mode behavior. Check every value, including duplicates.
+		for _, signature := range req.Header.Values(routeservice.HeaderKeySignature) {
+			if strings.TrimSpace(signature) == "" {
+				return false, errEmptyRouteServiceSignature
+			}
+		}
+	}
 	rsSignature := req.Header.Get(routeservice.HeaderKeySignature)
 
 	if hasBeenToRouteService(routeServiceURL, rsSignature) {

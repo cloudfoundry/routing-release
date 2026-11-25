@@ -190,6 +190,50 @@ var _ = Describe("Route Service Handler", func() {
 		handler.UseHandlerFunc(nextHandler)
 	})
 
+	DescribeTable("rejects empty route service signature values", func(values []string) {
+		req.URL.Path = "/a/b"
+		req.URL.RawPath = "/a%2Fb"
+		req.URL.RawQuery = "token=private-query"
+		for _, value := range values {
+			req.Header.Add(routeservice.HeaderKeySignature, value)
+		}
+		req.Header.Set("X-Forwarded-Client-Cert", "private-client-identity")
+		validator := NewRouteService(config, reg, logger.Logger, ew).(*RouteService)
+		for _, serviceURL := range []string{"", "https://route-service.com"} {
+			routePool.RouteSvcUrl = serviceURL
+			validationReq := req.WithContext(context.WithValue(req.Context(), RequestInfoCtxKey, &RequestInfo{RoutePool: routePool}))
+			arrived, err := validator.ArrivedViaRouteService(validationReq, logger.Logger)
+			Expect(arrived).To(BeFalse())
+			if serviceURL == "" {
+				Expect(err).NotTo(HaveOccurred())
+			} else {
+				Expect(err).To(MatchError(errEmptyRouteServiceSignature))
+			}
+		}
+
+		handler.ServeHTTP(resp, req)
+		Expect(nextCalled).To(BeFalse())
+		Expect(resp.Code).To(Equal(http.StatusBadGateway))
+		Expect(resp.Header().Get("X-Cf-Routererror")).To(BeEmpty())
+		Expect(req.Header.Values(routeservice.HeaderKeySignature)).To(Equal(values))
+		logs := strings.Join(logger.Lines(zapcore.ErrorLevel), "")
+		Expect(logs).To(ContainSubstring("signature-validation-failed"))
+		var entry struct{ Data map[string]interface{} }
+		Expect(json.Unmarshal([]byte(logger.Lines(zapcore.ErrorLevel)[0]), &entry)).To(Succeed())
+		Expect(entry.Data).To(HaveKeyWithValue("host", "my_host.com"))
+		Expect(entry.Data).To(HaveKeyWithValue("path", "/a%2Fb"))
+		Expect(logs).NotTo(ContainSubstring("private-query"))
+		Expect(logs).NotTo(ContainSubstring("private-client-identity"))
+		Expect(logs).NotTo(ContainSubstring("private-signature"))
+	},
+		Entry("empty header", []string{""}),
+		Entry("spaces only", []string{"   "}),
+		Entry("HTTP whitespace only", []string{" 	 "}),
+		Entry("empty first value", []string{"", "private-signature"}),
+		Entry("empty second value", []string{"private-signature", ""}),
+		Entry("two empty values", []string{"", ""}),
+	)
+
 	Context("with route services disabled", func() {
 		BeforeEach(func() {
 			config = routeservice.NewRouteServiceConfig(logger.Logger, false, false, nil, 0, nil, nil, false, false, true, true, nil)
