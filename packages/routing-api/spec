@@ -67,6 +67,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/go-logr/logr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-logr/logr/funcr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-sql-driver/mysql/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-sql-driver/mysql/internal/compression/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/gogo/protobuf/proto/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/golang-jwt/jwt/v4/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/google/go-cmp/cmp/*.go # gosub
