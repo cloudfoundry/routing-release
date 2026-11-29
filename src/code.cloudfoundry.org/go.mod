@@ -8,15 +8,15 @@ replace github.com/tedsuo/ifrit => github.com/tedsuo/ifrit v0.0.0-20260418191334
 replace github.com/cactus/go-statsd-client => github.com/cactus/go-statsd-client v2.0.2-0.20150911070441-6fa055a7b594+incompatible
 
 require (
-	code.cloudfoundry.org/clock v1.97.0
-	code.cloudfoundry.org/debugserver v0.124.0
-	code.cloudfoundry.org/diego-logging-client v0.134.0
-	code.cloudfoundry.org/go-metric-registry v0.0.0-20261110084834-0138664d3a28
-	code.cloudfoundry.org/lager/v3 v3.96.0
-	code.cloudfoundry.org/localip v0.98.0
-	code.cloudfoundry.org/locket v1.22.0
-	code.cloudfoundry.org/routing-api v0.24.0
-	code.cloudfoundry.org/tlsconfig v0.73.0
+	code.cloudfoundry.org/clock v1.98.0
+	code.cloudfoundry.org/debugserver v0.125.0
+	code.cloudfoundry.org/diego-logging-client v0.135.0
+	code.cloudfoundry.org/go-metric-registry v0.0.0-20261123163429-a4fa8c0c5940
+	code.cloudfoundry.org/lager/v3 v3.97.0
+	code.cloudfoundry.org/localip v0.99.0
+	code.cloudfoundry.org/locket v1.23.0
+	code.cloudfoundry.org/routing-api v0.25.0
+	code.cloudfoundry.org/tlsconfig v0.74.0
 	github.com/armon/go-proxyproto v0.1.0
 	github.com/cloudfoundry/cf-test-helpers/v2 v2.15.0
 	github.com/cloudfoundry/custom-cats-reporters v0.0.2
@@ -46,10 +46,10 @@ require (
 )
 
 require (
-	code.cloudfoundry.org/cfhttp/v2 v2.104.0 // indirect
-	code.cloudfoundry.org/diego-db-helpers v0.27.0 // indirect
-	code.cloudfoundry.org/durationjson v0.99.0 // indirect
-	code.cloudfoundry.org/eventhub v0.99.0 // indirect
+	code.cloudfoundry.org/cfhttp/v2 v2.105.0 // indirect
+	code.cloudfoundry.org/diego-db-helpers v0.28.0 // indirect
+	code.cloudfoundry.org/durationjson v0.100.0 // indirect
+	code.cloudfoundry.org/eventhub v0.100.0 // indirect
 	code.cloudfoundry.org/go-diodes v0.0.0-20261109092731-97a033397c51 // indirect
 	code.cloudfoundry.org/go-loggregator/v9 v9.2.1 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
@@ -65,7 +65,7 @@ require (
 	github.com/facebookgo/limitgroup v0.0.0-20150612190941-6abd8d71ec01 // indirect
 	github.com/facebookgo/muster v0.0.0-20150708232844-fd3d7953fd52 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
-	github.com/go-sql-driver/mysql v1.10.2 // indirect
+	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
@@ -103,7 +103,7 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2 // indirect
 	google.golang.org/grpc v1.85.0 // indirect
 	gopkg.in/alexcesaro/statsd.v2 v2.0.0 // indirect
 	gorm.io/driver/mysql v1.6.0 // indirect
