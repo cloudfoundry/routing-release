@@ -96,6 +96,7 @@ var _ = Describe("Service account caller identity", func() {
 		cfg, _ = config.DefaultConfig()
 		ca := test_util.CreateSignedCertWithRootCA(test_util.CertNames{SANs: test_util.SubjectAltNames{DNS: "test.com"}})
 		pem := string(ca.CACertPEM)
+		cfg.Nats.CACerts = pem
 		cfg.Domains = []config.MtlsDomainConfig{
 			{Domain: "*.raw.apps.identity", CACerts: pem, XFCCFormat: config.XFCC_FORMAT_RAW, ForwardedClientCert: config.SANITIZE_SET},
 			{Domain: "*.envoy.apps.identity", CACerts: pem, XFCCFormat: config.XFCC_FORMAT_ENVOY, ForwardedClientCert: config.SANITIZE_SET},

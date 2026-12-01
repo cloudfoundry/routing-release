@@ -36,6 +36,7 @@ var _ = Describe("CfIdentity", func() {
 	BeforeEach(func() {
 		cfg, _ = test_util.DefaultConfigWithValidNats()
 		certChain := test_util.CreateSignedCertWithRootCA(test_util.CertNames{SANs: test_util.SubjectAltNames{DNS: "test.com"}})
+		cfg.Nats.CACerts = string(certChain.CACertPEM)
 		cfg.Domains = []config.MtlsDomainConfig{
 			{
 				Domain:     "*.apps.identity",
