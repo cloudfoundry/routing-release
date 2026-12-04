@@ -1,0 +1,132 @@
+name: routing
+version: 0.401.0
+commit_hash: 1d2897fea
+uncommitted_changes: false
+jobs:
+- name: acceptance_tests
+  version: 9833ab597710f32521274f9d4514b660b6a202161f128124d7fabaf4ee5224e9
+  fingerprint: 9833ab597710f32521274f9d4514b660b6a202161f128124d7fabaf4ee5224e9
+  sha1: sha256:ce9176092506ec7c738245669087180dae47db5e74739ec850a8b450c08e8e65
+  packages:
+  - golang-1.27-linux
+  - acceptance_tests
+  - rtr
+  - cf-cli-8-linux
+- name: bbr-routingdb
+  version: 794530916f5308c8baf8cfb5630ec37ac850264ca3d544e31d21fbca4397e3fa
+  fingerprint: 794530916f5308c8baf8cfb5630ec37ac850264ca3d544e31d21fbca4397e3fa
+  sha1: sha256:297b8844514f542aed6cc05de06201206eacb19c02891c2e387c2b98111bec05
+  packages: []
+- name: gorouter
+  version: c9116cfd7a264e608976ab25e820b09973a092ffee0ad3f63a766064056e3a79
+  fingerprint: c9116cfd7a264e608976ab25e820b09973a092ffee0ad3f63a766064056e3a79
+  sha1: sha256:b477ac952b6386d216824f69bd01a829985ed190d88d9930096bfbbd856600f3
+  packages:
+  - routing_utils
+  - gorouter
+  - routing-healthchecker
+- name: route_registrar
+  version: 3dbe6e6c8ff729e8a6d0726724a72cca0fe208995c02340151c11a8dfe914f56
+  fingerprint: 3dbe6e6c8ff729e8a6d0726724a72cca0fe208995c02340151c11a8dfe914f56
+  sha1: sha256:359328e9f00b6d8095a76cd73b17a47226e000938ce10412b572e030cd55908b
+  packages:
+  - routing_utils
+  - route_registrar
+- name: routing-api
+  version: 56360a3ecfc479cb2beba4d589685152f05a214b15fa3fd46fcc9677507e130f
+  fingerprint: 56360a3ecfc479cb2beba4d589685152f05a214b15fa3fd46fcc9677507e130f
+  sha1: sha256:96d3e3d4c42bf82ac35a8f49aae079e161e40efdc1ea189612ee0aeb8f32a9dd
+  packages:
+  - routing-api
+  - routing_utils
+- name: smoke_tests
+  version: 54353cd496ba8836bd2dfb290067c88434e736bbc66c3fe208f28c2bad1b1e23
+  fingerprint: 54353cd496ba8836bd2dfb290067c88434e736bbc66c3fe208f28c2bad1b1e23
+  sha1: sha256:ab24bdc8b512a3f861cf4b02a69f1352b04f499e2c01de23488db96e3872e01a
+  packages:
+  - golang-1.27-linux
+  - acceptance_tests
+  - cf-cli-8-linux
+- name: tcp_router
+  version: 5cf5655925ac590f3ad17a6d406ce9487fbc6fe613ac3686e70fda0f62e62577
+  fingerprint: 5cf5655925ac590f3ad17a6d406ce9487fbc6fe613ac3686e70fda0f62e62577
+  sha1: sha256:8dd7553124a8660c261d917b5a6b700e284aa3852fd1a68c78dff2b8cf7bd5a1
+  packages:
+  - routing_utils
+  - tcp_router
+  - haproxy
+packages:
+- name: acceptance_tests
+  version: 2d7db7e4fe801bfec6ea87ea48cc78f3ef98014e348ab620ad6f6b6d5580cb15
+  fingerprint: 2d7db7e4fe801bfec6ea87ea48cc78f3ef98014e348ab620ad6f6b6d5580cb15
+  sha1: sha256:919bd45cd7c4cb4e1a041c7eebf2bb621a54d914912c3d2fcb009d343fa54406
+  dependencies:
+  - rtr
+  - golang-1.27-linux
+- name: cf-cli-8-linux
+  version: a8a00bfb57326a668aedf244585920207b9bca648783ffe700ae11a2d3d69442
+  fingerprint: a8a00bfb57326a668aedf244585920207b9bca648783ffe700ae11a2d3d69442
+  sha1: sha256:d58a6269543f7a19f5c4c16dfd5e919d2225987cce039cc436c11284e363f0d3
+  dependencies: []
+- name: golang-1.27-linux
+  version: 0bfb0224be90b70e2a6bdc7f355dc65ef1734d6813a9686e7fa63e4c2e4ee21b
+  fingerprint: 0bfb0224be90b70e2a6bdc7f355dc65ef1734d6813a9686e7fa63e4c2e4ee21b
+  sha1: sha256:6c998093815bb9a1538a4e730ac42382d5d04b6ea4036d77e1d25141bce6987f
+  dependencies: []
+- name: gorouter
+  version: b1303fa3bd1a03e38147a5631bc8bdaa53f0e90df5a09f4ad60c02d30d632d51
+  fingerprint: b1303fa3bd1a03e38147a5631bc8bdaa53f0e90df5a09f4ad60c02d30d632d51
+  sha1: sha256:16beeb1fa7135243d0df773b1ccd33764ad59abd83b99a8951efb50b48a0bcbd
+  dependencies:
+  - golang-1.27-linux
+- name: haproxy
+  version: ae694b8b7b601751bcd45b6f8f7ead165a9c01ae8d349e7f487682bd4e8cb1ef
+  fingerprint: ae694b8b7b601751bcd45b6f8f7ead165a9c01ae8d349e7f487682bd4e8cb1ef
+  sha1: sha256:f18823627b0e0c6b1d401540a63c940e33661b74a2067acfeb11a06f9532eb17
+  dependencies: []
+- name: route_registrar
+  version: 801e9de167136a6e733231cdc0c51ab792372d269c8688fbd39e9638d4dbd678
+  fingerprint: 801e9de167136a6e733231cdc0c51ab792372d269c8688fbd39e9638d4dbd678
+  sha1: sha256:256f8e1de0ef8fd6d6968b95d357a9065cdf1487906622102b427ef4fcf3be18
+  dependencies:
+  - golang-1.27-linux
+- name: routing-api
+  version: d48fe0fc87dd5bcdb51512652559ee0336766f901ec30bd5f0b0d64e0df12723
+  fingerprint: d48fe0fc87dd5bcdb51512652559ee0336766f901ec30bd5f0b0d64e0df12723
+  sha1: sha256:0c94d07aa64fb0da43570cd019affef7a196616dd89ed924f08f782afb1228d1
+  dependencies:
+  - golang-1.27-linux
+- name: routing-golang-1.27-linux
+  version: 0bfb0224be90b70e2a6bdc7f355dc65ef1734d6813a9686e7fa63e4c2e4ee21b
+  fingerprint: 0bfb0224be90b70e2a6bdc7f355dc65ef1734d6813a9686e7fa63e4c2e4ee21b
+  sha1: sha256:6c998093815bb9a1538a4e730ac42382d5d04b6ea4036d77e1d25141bce6987f
+  dependencies: []
+- name: routing-healthchecker
+  version: 22fc42de4adf4246fd40543c6615dcf3d1703deb1d9c7895c69994c52f74e7a2
+  fingerprint: 22fc42de4adf4246fd40543c6615dcf3d1703deb1d9c7895c69994c52f74e7a2
+  sha1: sha256:6563e71555f22e0229e4b0d598ebde6471c38392d700973f22208c7622f2aa61
+  dependencies:
+  - routing-golang-1.27-linux
+- name: routing_utils
+  version: 1f5321964caf20a65d005ac6146f2258402a6da2fe3fc0bd1252383120eec0f1
+  fingerprint: 1f5321964caf20a65d005ac6146f2258402a6da2fe3fc0bd1252383120eec0f1
+  sha1: sha256:da8205f80ea30b1a424725b5eab2afdaffa46e405edba217eb6fff003d1cd98c
+  dependencies:
+  - golang-1.27-linux
+- name: rtr
+  version: 69a2e7f4744b5ab655ae34039d27275d19603bc8b8b26b82feab04adfa758bc5
+  fingerprint: 69a2e7f4744b5ab655ae34039d27275d19603bc8b8b26b82feab04adfa758bc5
+  sha1: sha256:c9e37ae6e640dddacf959994816e9c05f4b01402ceefe4515c4fd2f5646daf5b
+  dependencies:
+  - golang-1.27-linux
+- name: tcp_router
+  version: 12a1a0a7c510f21f45782e9ef0f5251a1c2ffca904298af8215240d88602666d
+  fingerprint: 12a1a0a7c510f21f45782e9ef0f5251a1c2ffca904298af8215240d88602666d
+  sha1: sha256:0d36ce806b493b9671f6466849359a56b477e6c45e26602d21eb0afde1329dfc
+  dependencies:
+  - golang-1.27-linux
+license:
+  version: 10661a06190559379af3f2c99f89d8bacb4ecf6e017ca6b8b6d412110bdba37b
+  fingerprint: 10661a06190559379af3f2c99f89d8bacb4ecf6e017ca6b8b6d412110bdba37b
+  sha1: sha256:b8f7807cd60f9b408b9885e502be6f20d7ec626aec181bc818cc7b432d5e4a63
+no_compression: false
