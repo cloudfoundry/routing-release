@@ -1,4 +1,4 @@
-# code.cloudfoundry.org/tlsconfig v0.74.0
+# code.cloudfoundry.org/tlsconfig v0.75.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/tlsconfig
 # github.com/klauspost/compress v1.20.5
@@ -12,13 +12,13 @@ github.com/nats-io/nats.go
 github.com/nats-io/nats.go/encoders/builtin
 github.com/nats-io/nats.go/internal/parser
 github.com/nats-io/nats.go/util
-# github.com/nats-io/nkeys v0.4.18
-## explicit; go 1.25.0
+# github.com/nats-io/nkeys v0.5.1
+## explicit; go 1.27.0
 github.com/nats-io/nkeys
 # github.com/nats-io/nuid v1.0.1
 ## explicit
 github.com/nats-io/nuid
-# golang.org/x/crypto v0.60.0
+# golang.org/x/crypto v0.61.0
 ## explicit; go 1.26.0
 golang.org/x/crypto/blake2b
 golang.org/x/crypto/curve25519
@@ -27,7 +27,7 @@ golang.org/x/crypto/internal/poly1305
 golang.org/x/crypto/nacl/box
 golang.org/x/crypto/nacl/secretbox
 golang.org/x/crypto/salsa20/salsa
-# golang.org/x/sys v0.50.0
+# golang.org/x/sys v0.51.0
 ## explicit; go 1.26.0
 golang.org/x/sys/cpu
 # gopkg.in/yaml.v3 v3.0.1
