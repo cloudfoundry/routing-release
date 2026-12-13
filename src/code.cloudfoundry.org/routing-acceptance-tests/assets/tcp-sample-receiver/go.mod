@@ -1,6 +1,6 @@
 module github.com/cloudfoundry/routing-acceptance-tests/assets/tcp-sample-receiver
 
-go 1.26.0
+go 1.26.7
 
 require github.com/tedsuo/ifrit v0.0.0-20260908181113-dd353a7daa27
 
@@ -9,16 +9,16 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261202234627-4b15199a2382 // indirect
-	github.com/onsi/ginkgo/v2 v2.35.0 // indirect
-	github.com/onsi/gomega v1.44.0 // indirect
+	github.com/google/pprof v0.0.0-20261211224611-a146631e369a // indirect
+	github.com/onsi/ginkgo/v2 v2.37.0 // indirect
+	github.com/onsi/gomega v1.45.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
 
 // pin ifrit until https://github.com/tedsuo/ifrit/pull/48 is merged
