@@ -30,8 +30,20 @@ type RouteService struct {
 	hairpinDeniedHosts          sync.Map
 }
 
-var errUnboundRouteServiceSignature = errors.New("route service signature is not bound to this destination")
-var errRouteServiceSignatureBoundMismatch = errors.New("route service signature is bound to a different route service")
+// errRouteServiceSignatureBindingNotTrusted means a valid, unexpired signature
+// cannot establish a trusted service binding: a legacy signature is disallowed,
+// the signed service URL cannot be parsed as an HTTP(S) destination, or a callback's
+// signed service URL does not match the route's current service binding (including
+// when that current binding cannot be parsed). Logged as binding_not_trusted.
+var errRouteServiceSignatureBindingNotTrusted = errors.New("route service signature binding is not trusted")
+
+// errRouteServiceSignatureDestinationMismatch means a valid, unexpired signature
+// has a usable signed service URL, but its host, normalized port, or escaped path
+// differs from the request destination. This check applies to routes without their
+// own route service. Logged as destination_mismatch.
+var errRouteServiceSignatureDestinationMismatch = errors.New("route service signature destination does not match request destination")
+
+var errEmptyRouteServiceSignature = errors.New("route service signature header must not be empty")
 
 // NewRouteService creates a handler responsible for handling route services
 func NewRouteService(
@@ -69,9 +81,14 @@ func (r *RouteService) ServeHTTP(rw http.ResponseWriter, req *http.Request, next
 	routeServiceURL := reqInfo.RoutePool.RouteServiceUrl()
 	if routeServiceURL == "" {
 		// No route service is associated with this request
-		if r.config.StrictSignatureValidation() && len(req.Header.Values(routeservice.HeaderKeySignature)) > 0 {
+		if len(req.Header.Values(routeservice.HeaderKeySignature)) > 0 {
 			err := r.classifySignature(req)
 			if err != nil {
+				logRouteServiceSignatureFailure(req, logger, err, r.config.StrictSignatureValidation())
+				if !r.config.StrictSignatureValidation() {
+					next(rw, req)
+					return
+				}
 				if errors.Is(err, routeservice.ErrExpired) {
 					AddRouterErrorHeader(rw, "expired_route_service_signature")
 					r.errorWriter.WriteError(
@@ -82,15 +99,15 @@ func (r *RouteService) ServeHTTP(rw http.ResponseWriter, req *http.Request, next
 					)
 				} else {
 					// Strict mode is opt-in and fails loudly on invalid signatures.
-					// A signature bound elsewhere is a replay; an unbound one is disallowed when allow_unbound_signatures=false.
+					// Distinguish destination mismatches from missing or unusable service bindings.
 					// These are security rejections, not a compatibility break; set strict mode off to tolerate them.
 					// The reason attribute helps operators diagnose apps that copy headers.
 					reason := "decrypt_failed"
 					switch {
-					case errors.Is(err, errRouteServiceSignatureBoundMismatch):
-						reason = "bound_mismatch"
-					case errors.Is(err, errUnboundRouteServiceSignature):
-						reason = "unbound"
+					case errors.Is(err, errRouteServiceSignatureDestinationMismatch):
+						reason = "destination_mismatch"
+					case errors.Is(err, errRouteServiceSignatureBindingNotTrusted):
+						reason = "binding_not_trusted"
 					}
 					AddRouterErrorHeader(rw, "invalid_route_service_signature")
 					r.errorWriter.WriteError(
@@ -133,7 +150,7 @@ func (r *RouteService) ServeHTTP(rw http.ResponseWriter, req *http.Request, next
 
 	hasBeenToRouteService, err := r.ArrivedViaRouteService(req, logger)
 	if err != nil {
-		logger.Error("signature-validation-failed", log.ErrAttr(err))
+		logRouteServiceSignatureFailure(req, logger, err, true)
 		if errors.Is(err, routeservice.ErrExpired) {
 			r.errorWriter.WriteError(
 				rw,
@@ -150,10 +167,6 @@ func (r *RouteService) ServeHTTP(rw http.ResponseWriter, req *http.Request, next
 			)
 		}
 		return
-	}
-
-	if !hasBeenToRouteService && req.Header.Get(routeservice.HeaderKeySignature) != "" {
-		logger.Info("route-service-signature-not-trusted-for-current-route-service")
 	}
 
 	if hasBeenToRouteService {
@@ -345,6 +358,34 @@ func (r *RouteService) IsRouteServiceTraffic(req *http.Request) bool {
 	return r.classifySignature(req) == nil
 }
 
+// Log at the handler that decides whether to reject or allow the request, not
+// during classification, which several middleware handlers perform independently.
+func logRouteServiceSignatureFailure(req *http.Request, logger *slog.Logger, err error, rejected bool) {
+	level, outcome := slog.LevelInfo, "allowed"
+	if rejected {
+		level, outcome = slog.LevelError, "rejected"
+	}
+	message := "signature-validation-failed"
+	host, path := req.Host, req.URL.EscapedPath()
+	attrs := []any{log.ErrAttr(err), slog.String("outcome", outcome)}
+	reason := ""
+	switch {
+	case errors.Is(err, errRouteServiceSignatureBindingNotTrusted):
+		reason = "binding_not_trusted"
+	case errors.Is(err, errRouteServiceSignatureDestinationMismatch):
+		reason = "destination_mismatch"
+	}
+	if reason != "" {
+		message = "route-service-signature-not-bound-to-destination"
+		attrs = append(attrs, slog.String("reason", reason))
+		if info, contextErr := ContextRequestInfo(req); contextErr == nil && info.RoutePool != nil {
+			host, path = strings.ToLower(info.RoutePool.Host()), info.RoutePool.ContextPath()
+		}
+	}
+	attrs = append(attrs, slog.String("host", host), slog.String("path", path))
+	logger.Log(req.Context(), level, message, attrs...)
+}
+
 func (r *RouteService) classifySignature(req *http.Request) error {
 	if req.Header.Get(routeservice.HeaderKeySignature) == "" {
 		return errors.New("route service signature is missing")
@@ -369,7 +410,7 @@ func (r *RouteService) classifySignature(req *http.Request) error {
 			return err
 		}
 		if !arrivedViaRouteService {
-			return errUnboundRouteServiceSignature
+			return errRouteServiceSignatureBindingNotTrusted
 		}
 		return nil
 	}
@@ -378,15 +419,15 @@ func (r *RouteService) classifySignature(req *http.Request) error {
 		if r.config.AllowUnboundSignatures() {
 			return nil
 		}
-		return errUnboundRouteServiceSignature
+		return errRouteServiceSignatureBindingNotTrusted
 	}
 
 	signedURL, err := parseSignedRouteServiceURL(signature.RouteServiceUrl)
 	if err != nil {
-		return errUnboundRouteServiceSignature
+		return errRouteServiceSignatureBindingNotTrusted
 	}
 	if !matchesSignedRouteService(signedURL, req) {
-		return errRouteServiceSignatureBoundMismatch
+		return errRouteServiceSignatureDestinationMismatch
 	}
 	return nil
 }
@@ -478,6 +519,17 @@ func (r *RouteService) ArrivedViaRouteService(req *http.Request, logger *slog.Lo
 
 	forwardedURLRaw := forwardedURL(recommendedScheme, req)
 	routeServiceURL := reqInfo.RoutePool.RouteServiceUrl()
+	if routeServiceURL != "" {
+		// Ingress may preserve XFCC based on signature header presence. Do not
+		// treat an explicitly empty value as unsigned and re-sign it, even
+		// with strict validation disabled. Unbound routes retain their existing
+		// strict-mode behavior. Check every value, including duplicates.
+		for _, signature := range req.Header.Values(routeservice.HeaderKeySignature) {
+			if strings.TrimSpace(signature) == "" {
+				return false, errEmptyRouteServiceSignature
+			}
+		}
+	}
 	rsSignature := req.Header.Get(routeservice.HeaderKeySignature)
 
 	if hasBeenToRouteService(routeServiceURL, rsSignature) {
@@ -494,10 +546,10 @@ func (r *RouteService) ArrivedViaRouteService(req *http.Request, logger *slog.Lo
 		if validatedSig.RouteServiceUrl != "" {
 			parsedRouteServiceURL, err := url.Parse(reqInfo.RoutePool.RouteServiceUrl())
 			if err != nil || parsedRouteServiceURL.String() != validatedSig.RouteServiceUrl {
-				return false, nil
+				return false, errRouteServiceSignatureBindingNotTrusted
 			}
 		} else if !r.config.AllowUnboundSignatures() {
-			return false, nil
+			return false, errRouteServiceSignatureBindingNotTrusted
 		}
 		return true, nil
 	}

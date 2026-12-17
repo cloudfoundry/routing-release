@@ -112,23 +112,71 @@ var _ = Describe("Route Service Handler", func() {
 		close(reqChan)
 	})
 
-	It("logs when a signed return request is not bound to the current route service", func() {
+	DescribeTable("rejects a signed return request not trusted for the current route service", func(signedURL string, strict bool) {
+		config = routeservice.NewRouteServiceConfig(
+			logger.Logger, true, true, nil, time.Minute, crypto, nil, true, strict, false, true, nil)
+		handler = negroni.New(NewRequestInfo(), negroni.HandlerFunc(testSetupHandler), NewRouteService(config, reg, logger.Logger, ew))
+		handler.UseHandlerFunc(nextHandler)
 		routePool.Put(route.NewEndpoint(&route.EndpointOpts{RouteServiceUrl: "https://route-service.com"}))
 
+		signature, metadata, err := routeservice.BuildSignatureAndMetadata(crypto, &routeservice.SignatureContents{
+			ForwardedUrl: forwardedUrl, RouteServiceUrl: signedURL, RequestedTime: time.Now(),
+		})
+		Expect(err).NotTo(HaveOccurred())
+		req.Header.Set(routeservice.HeaderKeySignature, signature)
+		req.Header.Set(routeservice.HeaderKeyMetadata, metadata)
+		req.Header.Set(routeservice.HeaderKeyForwardedURL, forwardedUrl)
+		req.Header.Set("X-Forwarded-Client-Cert", "forged-xfcc")
 		handler.ServeHTTP(resp, req)
-		var passedReq *http.Request
-		Eventually(reqChan).Should(Receive(&passedReq))
-		Expect(strings.Join(logger.Lines(zapcore.InfoLevel), "\n")).NotTo(ContainSubstring("route-service-signature-not-trusted-for-current-route-service"))
+
+		Expect(resp.Code).To(Equal(http.StatusBadGateway))
+		Expect(resp.Header().Get("X-Cf-RouterError")).To(BeEmpty())
+		Expect(resp.Body.String()).To(ContainSubstring("route service signature binding is not trusted"))
+		Expect(nextCalled).To(BeFalse())
+		Expect(reqChan).NotTo(Receive())
+		Expect(req.Header.Get(routeservice.HeaderKeySignature)).To(Equal(signature))
+		Expect(strings.Join(logger.Lines(zapcore.ErrorLevel), "\n")).To(ContainSubstring("route-service-signature-not-bound-to-destination"))
+	},
+		Entry("mismatched binding with strict validation disabled", "https://other-route-service.com", false),
+		Entry("mismatched binding with strict validation enabled", "https://other-route-service.com", true),
+		Entry("disallowed legacy token with strict validation disabled", "", false),
+		Entry("disallowed legacy token with strict validation enabled", "", true),
+	)
+
+	It("does not log during repeated signature classification", func() {
+		// Destination has no route service of its own; a valid signature bound
+		// to a different route service is replayed here — the header-bypass
+		// shape that SkipSanitize/SkipSanitizeXFP evaluate via IsRouteServiceTraffic.
+		rs := NewRouteService(config, reg, logger.Logger, ew).(*RouteService)
 
 		routeServiceRequest, err := config.CreateRequest("https://other-route-service.com", forwardedUrl)
 		Expect(err).NotTo(HaveOccurred())
 		req.Header.Set(routeservice.HeaderKeySignature, routeServiceRequest.Signature)
 		req.Header.Set(routeservice.HeaderKeyMetadata, routeServiceRequest.Metadata)
-		handler.ServeHTTP(resp, req)
-		Eventually(reqChan).Should(Receive(&passedReq))
+		req.Header.Set(routeservice.HeaderKeyForwardedURL, forwardedUrl)
 
-		Expect(passedReq.Header.Get(routeservice.HeaderKeySignature)).NotTo(BeEmpty())
-		Expect(strings.Join(logger.Lines(zapcore.InfoLevel), "\n")).To(ContainSubstring("route-service-signature-not-trusted-for-current-route-service"))
+		callIsRouteServiceTraffic := func() bool {
+			var result bool
+			chain := negroni.New()
+			chain.Use(NewRequestInfo())
+			chain.UseFunc(func(rw http.ResponseWriter, r *http.Request, next http.HandlerFunc) {
+				reqInfo, rerr := ContextRequestInfo(r)
+				Expect(rerr).ToNot(HaveOccurred())
+				reqInfo.RoutePool = routePool
+				result = rs.IsRouteServiceTraffic(r)
+			})
+			chain.ServeHTTP(httptest.NewRecorder(), req)
+			return result
+		}
+
+		// routePool has no route service bound and the signed route service URL
+		// does not match the destination, so the signature is not trusted.
+		Expect(callIsRouteServiceTraffic()).To(BeFalse())
+		Expect(callIsRouteServiceTraffic()).To(BeFalse())
+
+		// Classification has no logging side effects. The deciding handler logs once.
+		errorLines := strings.Join(logger.Lines(zapcore.ErrorLevel), "\n")
+		Expect(errorLines).To(BeEmpty())
 	})
 
 	JustBeforeEach(func() {
@@ -141,6 +189,50 @@ var _ = Describe("Route Service Handler", func() {
 		handler.Use(NewRouteService(config, reg, logger.Logger, ew))
 		handler.UseHandlerFunc(nextHandler)
 	})
+
+	DescribeTable("rejects empty route service signature values", func(values []string) {
+		req.URL.Path = "/a/b"
+		req.URL.RawPath = "/a%2Fb"
+		req.URL.RawQuery = "token=private-query"
+		for _, value := range values {
+			req.Header.Add(routeservice.HeaderKeySignature, value)
+		}
+		req.Header.Set("X-Forwarded-Client-Cert", "private-client-identity")
+		validator := NewRouteService(config, reg, logger.Logger, ew).(*RouteService)
+		for _, serviceURL := range []string{"", "https://route-service.com"} {
+			routePool.RouteSvcUrl = serviceURL
+			validationReq := req.WithContext(context.WithValue(req.Context(), RequestInfoCtxKey, &RequestInfo{RoutePool: routePool}))
+			arrived, err := validator.ArrivedViaRouteService(validationReq, logger.Logger)
+			Expect(arrived).To(BeFalse())
+			if serviceURL == "" {
+				Expect(err).NotTo(HaveOccurred())
+			} else {
+				Expect(err).To(MatchError(errEmptyRouteServiceSignature))
+			}
+		}
+
+		handler.ServeHTTP(resp, req)
+		Expect(nextCalled).To(BeFalse())
+		Expect(resp.Code).To(Equal(http.StatusBadGateway))
+		Expect(resp.Header().Get("X-Cf-Routererror")).To(BeEmpty())
+		Expect(req.Header.Values(routeservice.HeaderKeySignature)).To(Equal(values))
+		logs := strings.Join(logger.Lines(zapcore.ErrorLevel), "")
+		Expect(logs).To(ContainSubstring("signature-validation-failed"))
+		var entry struct{ Data map[string]interface{} }
+		Expect(json.Unmarshal([]byte(logger.Lines(zapcore.ErrorLevel)[0]), &entry)).To(Succeed())
+		Expect(entry.Data).To(HaveKeyWithValue("host", "my_host.com"))
+		Expect(entry.Data).To(HaveKeyWithValue("path", "/a%2Fb"))
+		Expect(logs).NotTo(ContainSubstring("private-query"))
+		Expect(logs).NotTo(ContainSubstring("private-client-identity"))
+		Expect(logs).NotTo(ContainSubstring("private-signature"))
+	},
+		Entry("empty header", []string{""}),
+		Entry("spaces only", []string{"   "}),
+		Entry("HTTP whitespace only", []string{" 	 "}),
+		Entry("empty first value", []string{"", "private-signature"}),
+		Entry("empty second value", []string{"private-signature", ""}),
+		Entry("two empty values", []string{"", ""}),
+	)
 
 	Context("with route services disabled", func() {
 		BeforeEach(func() {
@@ -1554,7 +1646,11 @@ var _ = Describe("route service signature classification", func() {
 			req.Header.Set(routeservice.HeaderKeySignature, signature)
 			req.Header.Set(routeservice.HeaderKeyMetadata, metadata)
 			arrived, err := routeService.ArrivedViaRouteService(req, logger.Logger)
-			Expect(err).NotTo(HaveOccurred())
+			if testCase.want {
+				Expect(err).NotTo(HaveOccurred())
+			} else {
+				Expect(err).To(MatchError(errRouteServiceSignatureBindingNotTrusted))
+			}
 			Expect(arrived).To(Equal(testCase.want), testCase.signedURL)
 		}
 	})
@@ -1582,10 +1678,11 @@ var _ = Describe("route service signature classification", func() {
 		}{
 			{name: "legacy field absent allowed", allow: true, requested: time.Now(), statusCode: http.StatusTeapot, next: true},
 			{name: "legacy empty field allowed", signedURL: "", allow: true, requested: time.Now(), statusCode: http.StatusTeapot, next: true},
-			{name: "legacy field absent disabled", allow: false, requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "unbound"},
-			{name: "legacy empty field disabled", signedURL: "", allow: false, requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "unbound"},
+			{name: "legacy field absent disabled", allow: false, requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "binding_not_trusted"},
+			{name: "legacy empty field disabled", signedURL: "", allow: false, requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "binding_not_trusted"},
 			{name: "bound match", signedURL: "https://rs.example/service", requested: time.Now(), statusCode: http.StatusTeapot, next: true},
-			{name: "bound mismatch", signedURL: "https://other.example/service", requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "bound_mismatch"},
+			{name: "bound mismatch", signedURL: "https://other.example/service", requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "destination_mismatch"},
+			{name: "malformed signed service URL", signedURL: "mailto:service@example.com", requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "binding_not_trusted"},
 			{name: "corrupt signature", requested: time.Now(), statusCode: http.StatusBadRequest, errorCode: "invalid_route_service_signature", reason: "decrypt_failed"},
 			{name: "expired", signedURL: "https://rs.example/service", requested: time.Now().Add(-2 * time.Minute), statusCode: http.StatusGatewayTimeout, errorCode: "expired_route_service_signature"},
 		}
@@ -1654,7 +1751,11 @@ var _ = Describe("route service signature classification", func() {
 				req.Header.Set(routeservice.HeaderKeyMetadata, metadata)
 			}
 			arrived, err := routeService.ArrivedViaRouteService(req, logger.Logger)
-			Expect(err).NotTo(HaveOccurred(), testCase.name)
+			if testCase.want {
+				Expect(err).NotTo(HaveOccurred())
+			} else {
+				Expect(err).To(MatchError(errRouteServiceSignatureBindingNotTrusted))
+			}
 			Expect(arrived).To(Equal(testCase.want), testCase.name)
 			Expect(routeService.IsRouteServiceTraffic(req)).To(Equal(testCase.want), testCase.name)
 		}
@@ -1699,7 +1800,7 @@ var _ = Describe("route service signature classification", func() {
 		req.Header.Set(routeservice.HeaderKeyMetadata, metadata)
 
 		arrived, err := routeService.ArrivedViaRouteService(req, logger.Logger)
-		Expect(err).NotTo(HaveOccurred())
+		Expect(err).To(MatchError(errRouteServiceSignatureBindingNotTrusted))
 		Expect(arrived).To(BeFalse())
 	})
 })
