@@ -114,6 +114,9 @@ files:
   - code.cloudfoundry.org/vendor/github.com/google/go-cmp/cmp/internal/flags/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/google/go-cmp/cmp/internal/function/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/google/go-cmp/cmp/internal/value/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/google/go-tpm/legacy/tpm2/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/google/go-tpm/tpmutil/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/google/go-tpm/tpmutil/tbs/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/honeycombio/libhoney-go/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/honeycombio/libhoney-go/transmission/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/honeycombio/libhoney-go/version/*.go # gosub
@@ -125,6 +128,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/cpuinfo/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/cpuinfo/*.s # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/le/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/pool/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/regmask/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/snapref/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/zstd/*.go # gosub
@@ -143,6 +147,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/config/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/formatter/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/focusfailures/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/global/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/interrupt_handler/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/parallel_support/*.go # gosub
@@ -198,15 +203,15 @@ files:
   - code.cloudfoundry.org/vendor/github.com/vmihailenco/tagparser/v2/internal/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/vmihailenco/tagparser/v2/internal/parser/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/fingerprint/*.go # gosub
-  - code.cloudfoundry.org/vendor/go.step.sm/crypto/internal/bcrypt_pbkdf/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/internal/emoji/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/internal/utils/convert/*.go # gosub
+  - code.cloudfoundry.org/vendor/go.step.sm/crypto/internal/utils/cryptoutil/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/internal/utils/file/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/internal/utils/utfbom/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/keyutil/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/mldsa/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/pemutil/*.go # gosub
-  - code.cloudfoundry.org/vendor/go.step.sm/crypto/randutil/*.go # gosub
+  - code.cloudfoundry.org/vendor/go.step.sm/crypto/tpm/tss2/*.go # gosub
   - code.cloudfoundry.org/vendor/go.step.sm/crypto/x25519/*.go # gosub
   - code.cloudfoundry.org/vendor/go.uber.org/multierr/*.go # gosub
   - code.cloudfoundry.org/vendor/go.uber.org/zap/*.go # gosub
