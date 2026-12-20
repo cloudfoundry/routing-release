@@ -1,50 +1,50 @@
-# code.cloudfoundry.org/cfhttp/v2 v2.106.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/cfhttp/v2 v2.107.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/cfhttp/v2
-# code.cloudfoundry.org/clock v1.99.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/clock v1.100.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/clock
 code.cloudfoundry.org/clock/fakeclock
-# code.cloudfoundry.org/debugserver v0.127.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/debugserver v0.128.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/debugserver
-# code.cloudfoundry.org/diego-db-helpers v0.30.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/diego-db-helpers v0.31.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/diego-db-helpers/guidprovider
 code.cloudfoundry.org/diego-db-helpers/sqldb/helpers
 code.cloudfoundry.org/diego-db-helpers/sqldb/helpers/monitor
-# code.cloudfoundry.org/diego-logging-client v0.137.0
+# code.cloudfoundry.org/diego-logging-client v0.138.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/diego-logging-client
 code.cloudfoundry.org/diego-logging-client/testhelpers
-# code.cloudfoundry.org/durationjson v0.101.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/durationjson v0.102.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/durationjson
-# code.cloudfoundry.org/eventhub v0.101.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/eventhub v0.102.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/eventhub
-# code.cloudfoundry.org/go-diodes v0.0.0-20261207085124-32242e10e42b
-## explicit; go 1.25.0
+# code.cloudfoundry.org/go-diodes v0.0.0-20261217075806-5f2e4bd63609
+## explicit; go 1.26.7
 code.cloudfoundry.org/go-diodes
 # code.cloudfoundry.org/go-loggregator/v9 v9.2.1
 ## explicit; go 1.21
 code.cloudfoundry.org/go-loggregator/v9
 code.cloudfoundry.org/go-loggregator/v9/rpc/loggregator_v2
 code.cloudfoundry.org/go-loggregator/v9/runtimeemitter
-# code.cloudfoundry.org/go-metric-registry v0.0.0-20261207201222-610e6d20155d
+# code.cloudfoundry.org/go-metric-registry v0.0.0-20261217101249-61b560667155
 ## explicit; go 1.27.3
 code.cloudfoundry.org/go-metric-registry
-# code.cloudfoundry.org/lager/v3 v3.98.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/lager/v3 v3.99.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/lager/v3
 code.cloudfoundry.org/lager/v3/internal/truncate
 code.cloudfoundry.org/lager/v3/lagerctx
 code.cloudfoundry.org/lager/v3/lagerflags
 code.cloudfoundry.org/lager/v3/lagertest
-# code.cloudfoundry.org/localip v0.100.0
-## explicit; go 1.26.0
+# code.cloudfoundry.org/localip v0.101.0
+## explicit; go 1.26.7
 code.cloudfoundry.org/localip
-# code.cloudfoundry.org/locket v1.25.0
+# code.cloudfoundry.org/locket v1.26.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/locket
 code.cloudfoundry.org/locket/cmd/locket
@@ -59,7 +59,7 @@ code.cloudfoundry.org/locket/lock
 code.cloudfoundry.org/locket/metrics
 code.cloudfoundry.org/locket/metrics/helpers
 code.cloudfoundry.org/locket/models
-# code.cloudfoundry.org/routing-api v0.27.0
+# code.cloudfoundry.org/routing-api v0.29.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/routing-api
 code.cloudfoundry.org/routing-api/admin
@@ -78,7 +78,7 @@ code.cloudfoundry.org/routing-api/test_helpers
 code.cloudfoundry.org/routing-api/trace
 code.cloudfoundry.org/routing-api/uaaclient
 code.cloudfoundry.org/routing-api/uaaclient/fakes
-# code.cloudfoundry.org/tlsconfig v0.75.0
+# code.cloudfoundry.org/tlsconfig v0.76.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/tlsconfig
 # filippo.io/edwards25519 v1.2.0
@@ -108,8 +108,8 @@ github.com/cactus/go-statsd-client/statsd
 # github.com/cespare/xxhash/v2 v2.3.0
 ## explicit; go 1.11
 github.com/cespare/xxhash/v2
-# github.com/cloudfoundry-community/go-uaa v0.5.2
-## explicit; go 1.26.0
+# github.com/cloudfoundry-community/go-uaa v0.5.4
+## explicit; go 1.26.7
 github.com/cloudfoundry-community/go-uaa
 github.com/cloudfoundry-community/go-uaa/passwordcredentials
 # github.com/cloudfoundry/cf-test-helpers/v2 v2.15.0
@@ -187,7 +187,7 @@ github.com/google/go-cmp/cmp/internal/value
 github.com/google/go-tpm/legacy/tpm2
 github.com/google/go-tpm/tpmutil
 github.com/google/go-tpm/tpmutil/tbs
-# github.com/google/pprof v0.0.0-20261211224611-a146631e369a
+# github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
 ## explicit; go 1.26.0
 github.com/google/pprof/profile
 # github.com/honeycombio/libhoney-go v1.27.1
@@ -230,7 +230,7 @@ github.com/jinzhu/now
 ## explicit; go 1.26.0
 github.com/kisielk/errcheck
 github.com/kisielk/errcheck/errcheck
-# github.com/klauspost/compress v1.20.5
+# github.com/klauspost/compress v1.21.0
 ## explicit; go 1.25
 github.com/klauspost/compress
 github.com/klauspost/compress/flate
@@ -238,6 +238,7 @@ github.com/klauspost/compress/fse
 github.com/klauspost/compress/huff0
 github.com/klauspost/compress/internal/cpuinfo
 github.com/klauspost/compress/internal/le
+github.com/klauspost/compress/internal/pool
 github.com/klauspost/compress/internal/race
 github.com/klauspost/compress/internal/regmask
 github.com/klauspost/compress/internal/snapref
@@ -253,8 +254,8 @@ github.com/munnerz/goautoneg
 # github.com/nats-io/jwt/v2 v2.9.1
 ## explicit; go 1.27.0
 github.com/nats-io/jwt/v2
-# github.com/nats-io/nats-server/v2 v2.15.3
-## explicit; go 1.26.0
+# github.com/nats-io/nats-server/v2 v2.15.4
+## explicit; go 1.27.0
 github.com/nats-io/nats-server/v2
 github.com/nats-io/nats-server/v2/conf
 github.com/nats-io/nats-server/v2/internal/ldap
@@ -287,7 +288,7 @@ github.com/nats-io/nuid
 # github.com/nu7hatch/gouuid v0.0.0-20131221200532-179d4d0c4d8d
 ## explicit
 github.com/nu7hatch/gouuid
-# github.com/onsi/ginkgo/v2 v2.37.0
+# github.com/onsi/ginkgo/v2 v2.39.1
 ## explicit; go 1.26.7
 github.com/onsi/ginkgo/v2
 github.com/onsi/ginkgo/v2/config
@@ -304,6 +305,7 @@ github.com/onsi/ginkgo/v2/ginkgo/run
 github.com/onsi/ginkgo/v2/ginkgo/unfocus
 github.com/onsi/ginkgo/v2/ginkgo/watch
 github.com/onsi/ginkgo/v2/internal
+github.com/onsi/ginkgo/v2/internal/focusfailures
 github.com/onsi/ginkgo/v2/internal/global
 github.com/onsi/ginkgo/v2/internal/interrupt_handler
 github.com/onsi/ginkgo/v2/internal/parallel_support
@@ -311,8 +313,8 @@ github.com/onsi/ginkgo/v2/internal/reporters
 github.com/onsi/ginkgo/v2/internal/testingtproxy
 github.com/onsi/ginkgo/v2/reporters
 github.com/onsi/ginkgo/v2/types
-# github.com/onsi/gomega v1.45.0
-## explicit; go 1.26.0
+# github.com/onsi/gomega v1.47.1
+## explicit; go 1.26.7
 github.com/onsi/gomega
 github.com/onsi/gomega/format
 github.com/onsi/gomega/gbytes
@@ -398,18 +400,18 @@ github.com/vmihailenco/msgpack/v5/msgpcode
 github.com/vmihailenco/tagparser/v2
 github.com/vmihailenco/tagparser/v2/internal
 github.com/vmihailenco/tagparser/v2/internal/parser
-# go.step.sm/crypto v0.94.0
+# go.step.sm/crypto v0.96.1
 ## explicit; go 1.26.0
 go.step.sm/crypto/fingerprint
-go.step.sm/crypto/internal/bcrypt_pbkdf
 go.step.sm/crypto/internal/emoji
 go.step.sm/crypto/internal/utils/convert
+go.step.sm/crypto/internal/utils/cryptoutil
 go.step.sm/crypto/internal/utils/file
 go.step.sm/crypto/internal/utils/utfbom
 go.step.sm/crypto/keyutil
 go.step.sm/crypto/mldsa
 go.step.sm/crypto/pemutil
-go.step.sm/crypto/randutil
+go.step.sm/crypto/tpm/tss2
 go.step.sm/crypto/x25519
 # go.uber.org/multierr v1.11.0
 ## explicit; go 1.19
@@ -431,7 +433,7 @@ go.uber.org/zap/exp/zapslog
 # go.yaml.in/yaml/v3 v3.0.6
 ## explicit; go 1.16
 go.yaml.in/yaml/v3
-# golang.org/x/crypto v0.61.0
+# golang.org/x/crypto v0.62.0
 ## explicit; go 1.26.0
 golang.org/x/crypto/bcrypt
 golang.org/x/crypto/blake2b
@@ -556,7 +558,7 @@ golang.org/x/tools/internal/stdlib
 golang.org/x/tools/internal/typeparams
 golang.org/x/tools/internal/typesinternal
 golang.org/x/tools/internal/versions
-# google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/rpc/status
 # google.golang.org/grpc v1.86.0
