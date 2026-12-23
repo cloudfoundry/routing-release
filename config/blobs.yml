@@ -1,7 +1,7 @@
-haproxy/haproxy-2.8.34.tar.gz:
-  size: 4515148
-  object_id: f2093ac0-ac5a-4589-672e-7b4f175c8b69
-  sha: sha256:0fdf840a596c19484e2287bd6d9bd0b864ce27d62271270fb626098e3a423f7c
+haproxy/haproxy-2.8.35.tar.gz:
+  size: 4515787
+  object_id: df7fa8bf-e219-4ddf-4e9f-b4b7aa3ead94
+  sha: sha256:e3f91616e36d7e2f216379d1caddafb8716c72f086db970c3d33ea6ebeeafad9
 jq/jq-1.8.2-linux-amd64.tgz:
   size: 997951
   object_id: 4caa4403-2a44-4167-54a0-1ee29e137a5f
