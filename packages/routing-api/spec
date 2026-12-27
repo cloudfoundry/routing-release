@@ -81,10 +81,12 @@ files:
   - code.cloudfoundry.org/vendor/github.com/jackc/pgpassfile/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgservicefile/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/connstring/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/iobufpool/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/pgdatetime/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/pgio/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/sanitize/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/sqlscanner/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/stmtcache/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/pgconn/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/pgconn/ctxwatch/*.go # gosub
@@ -106,6 +108,8 @@ files:
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/global/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/interrupt_handler/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/parallel_support/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/planlayers/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/planreport/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/reporters/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/testingtproxy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/reporters/*.go # gosub
@@ -203,11 +207,9 @@ files:
   - code.cloudfoundry.org/vendor/golang.org/x/text/language/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/runes/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/secure/bidirule/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/secure/precis/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/transform/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/unicode/bidi/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/unicode/norm/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/width/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/tools/go/ast/edge/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/tools/go/ast/inspector/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/tools/go/gcexportdata/*.go # gosub
