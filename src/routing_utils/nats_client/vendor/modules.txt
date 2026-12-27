@@ -1,4 +1,4 @@
-# code.cloudfoundry.org/tlsconfig v0.76.0
+# code.cloudfoundry.org/tlsconfig v0.77.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/tlsconfig
 # github.com/klauspost/compress v1.21.0
