@@ -8,15 +8,15 @@ replace github.com/tedsuo/ifrit => github.com/tedsuo/ifrit v0.0.0-20260418191334
 replace github.com/cactus/go-statsd-client => github.com/cactus/go-statsd-client v2.0.2-0.20150911070441-6fa055a7b594+incompatible
 
 require (
-	code.cloudfoundry.org/clock v1.100.0
-	code.cloudfoundry.org/debugserver v0.128.0
-	code.cloudfoundry.org/diego-logging-client v0.138.0
-	code.cloudfoundry.org/go-metric-registry v0.0.0-20261217101249-61b560667155
-	code.cloudfoundry.org/lager/v3 v3.99.0
-	code.cloudfoundry.org/localip v0.101.0
-	code.cloudfoundry.org/locket v1.26.0
-	code.cloudfoundry.org/routing-api v0.29.0
-	code.cloudfoundry.org/tlsconfig v0.76.0
+	code.cloudfoundry.org/clock v1.101.0
+	code.cloudfoundry.org/debugserver v0.129.0
+	code.cloudfoundry.org/diego-logging-client v0.139.0
+	code.cloudfoundry.org/go-metric-registry v0.0.0-20261226171715-bc746d473a0e
+	code.cloudfoundry.org/lager/v3 v3.100.0
+	code.cloudfoundry.org/localip v0.102.0
+	code.cloudfoundry.org/locket v1.27.0
+	code.cloudfoundry.org/routing-api v0.30.0
+	code.cloudfoundry.org/tlsconfig v0.77.0
 	github.com/armon/go-proxyproto v0.1.0
 	github.com/cloudfoundry/cf-test-helpers/v2 v2.15.0
 	github.com/cloudfoundry/custom-cats-reporters v0.0.2
@@ -26,8 +26,8 @@ require (
 	github.com/nats-io/nats-server/v2 v2.15.4
 	github.com/nats-io/nats.go v1.56.0
 	github.com/nu7hatch/gouuid v0.0.0-20131221200532-179d4d0c4d8d
-	github.com/onsi/ginkgo/v2 v2.39.1
-	github.com/onsi/gomega v1.47.1
+	github.com/onsi/ginkgo/v2 v2.40.4
+	github.com/onsi/gomega v1.47.5
 	github.com/openzipkin/zipkin-go v0.4.3
 	github.com/rcrowley/go-metrics v0.0.0-20250401214520-65e299d6c5c9
 	github.com/tedsuo/ifrit v0.0.0-20260908181113-dd353a7daa27
@@ -46,11 +46,11 @@ require (
 )
 
 require (
-	code.cloudfoundry.org/cfhttp/v2 v2.107.0 // indirect
-	code.cloudfoundry.org/diego-db-helpers v0.31.0 // indirect
-	code.cloudfoundry.org/durationjson v0.102.0 // indirect
-	code.cloudfoundry.org/eventhub v0.102.0 // indirect
-	code.cloudfoundry.org/go-diodes v0.0.0-20261217075806-5f2e4bd63609 // indirect
+	code.cloudfoundry.org/cfhttp/v2 v2.108.0 // indirect
+	code.cloudfoundry.org/diego-db-helpers v0.32.0 // indirect
+	code.cloudfoundry.org/durationjson v0.103.0 // indirect
+	code.cloudfoundry.org/eventhub v0.103.0 // indirect
+	code.cloudfoundry.org/go-diodes v0.0.0-20261221082353-1e414c78ddba // indirect
 	code.cloudfoundry.org/go-loggregator/v9 v9.2.1 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
@@ -71,11 +71,11 @@ require (
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/go-tpm v0.9.8 // indirect
-	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
+	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5 // indirect
 	github.com/honeycombio/libhoney-go v1.27.1 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
-	github.com/jackc/pgx/v5 v5.13.0 // indirect
+	github.com/jackc/pgx/v5 v5.14.1 // indirect
 	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
@@ -85,11 +85,11 @@ require (
 	github.com/nats-io/jwt/v2 v2.9.1 // indirect
 	github.com/nats-io/nkeys v0.5.1 // indirect
 	github.com/nats-io/nuid v1.0.1 // indirect
-	github.com/pandatix/go-abnf v0.5.5 // indirect
+	github.com/pandatix/go-abnf v0.6.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/prometheus/client_golang v1.25.0 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
-	github.com/prometheus/common v0.74.0 // indirect
+	github.com/prometheus/common v0.75.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
 	github.com/russross/blackfriday/v2 v2.1.0 // indirect
 	github.com/square/certstrap v1.4.1 // indirect
@@ -103,7 +103,7 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5 // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	gopkg.in/alexcesaro/statsd.v2 v2.0.0 // indirect
 	gorm.io/driver/mysql v1.6.0 // indirect
