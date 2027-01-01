@@ -1,4 +1,4 @@
 name: routing-healthchecker
-fingerprint: 64f0518d97deccee36b072074a176d6c6460816678ed71a31ed14060dcd954bd
+fingerprint: ec54c484e9537f08561396b977616df8aa560befafaba55a2997d4b879bcf343
 dependencies:
 - routing-golang-1.27-linux
